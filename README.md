@@ -1,92 +1,90 @@
-# CVAIAC2023 Project 1
+# CVAIAC Exercise 1 
+
+Dense prediction Dense Predictions from Single Image: Semantic Segmentation and Depth Estimation
+
+![Teaser](./doc/teaser.png)
+ 
+This is a template project for the practical assignment #1 in Computer Vision and Artificial Intelligence for Autonomous Cars course:
+https://www.trace.ethz.ch/teaching/CVAIAC2023/index.html
+
+Please refer to the assignment PDF for instructions regarding the assignment scope. 
 
 
+### Environment Setup
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
+If not already done, please follow the [First Tutorial](https://www.trace.ethz.ch/teaching/CVAIAC2023/exercises/Exercise_01-intro_to_slurm_ac_course.pdf) to setup your environment.
+To setup the specific environemnt for this exercise you should run (from the root of the project folder and in an interactive session with a GPU):
+```shell script
+conda activate py39
+PIP_CACHE_DIR=/srv/beegfs-benderdata/scratch/$USER pip install -r requirements.txt
 ```
-cd existing_repo
-git remote add origin https://gitlab.ethz.ch/lpiccinelli/cvaiac2023-project-1.git
-git branch -M main
-git push -uf origin main
+
+### Interactive Debugging
+
+You can launch an interactive session with:
+
+```shell script
+srun --nodes=1 --time=8:00:00 --ntasks=1 --ntasks-per-node=1 --cpus-per-task=4 --mem-per-cpu=4G --gpus-per-node=1 --pty bash -i
 ```
 
-## Integrate with your tools
+To keep it alive you can use tmux before launching the interactive session. If you want to close the connection
+but keep the script running, detach from tmux using Ctrl+B and D. After that, you can exit the ssh connection, while
+tmux and the training keep running. You can enter the scroll mode using Ctrl+B and [ and exit it with Q. 
+In the scroll mode, you can scroll using the arrow keys or page up and down. Tmux has also some other nice features
+such as multiple windows or panels (https://www.hamvocke.com/blog/a-quick-and-easy-guide-to-tmux/). Please note
+that there is a **timeout** of 24 hours to the instance. If you find that not sufficient, please adjust 
+`TIMEOUT = 24  # in hours`
 
-- [ ] [Set up project integrations](https://gitlab.ethz.ch/lpiccinelli/cvaiac2023-project-1/-/settings/integrations)
+Finally to launch a training from an interactive job you can use the bash script [shell_train.sh](shell_train.sh). Here is also the place, where you want to specify your hyperparameters as command line arguments. The default call looks like this:
 
-## Collaborate with your team
+```shell script
+python -m source.scripts.train \
+  --log_dir ${SAVEDIR} \
+  --dataset_root ${TMPDIR}/miniscapes \
+  --name sbatch_multi \
+  --model_name deeplabv3p \
+  --optimizer adam \
+  --tasks semseg \
+  --optimizer_lr 0.0001 \
+  --batch_size 16 \
+  --num_epochs 10 \
+  --workers ${SLURM_CPUS_PER_TASK} \
+  --workers_validation ${SLURM_CPUS_PER_TASK} \
+  --batch_size_validation 16 \
+  --optimizer_float_16 no
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+You should modify the flags as you prefer, for instance the tasks are semseg and depth, you can combine them to have a multitask training (if possible). 
+You should modify the variable TEAM_ID to your specific team id.
+The full description of all command line keys can be found in [config.py](source/utils/config.py). You can have a look at [train.py](source/scripts/train.py) to modify logging and debugging.
 
-## Test and Deploy
 
-Use the built-in continuous integration in GitLab.
+### Sbatch Training
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+In order to submit a job, you can use the bash script [slurm_train.sh](slurm_train.sh). The structure is the same as the interactive version. The `#SBATCH` command at the top of the script are the instruction for SLURM aboout tresources allocation and requirements.
 
-***
 
-# Editing this README
+### Monitoring
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+You can monitor the training via the wandb web interface https://wandb.ai/home.
+In the workspace panel, we recommend switching the x-axis to epoch (x icon in the top right corner) for
+visualization.
+The logged histograms, you can only view if you click on a single run.
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+In order to properly use wandb, you have to copy your key under wandb.key and follow the instructions in the handout.
 
-## Name
-Choose a self-explaining name for your project.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Checkpoints and Submission
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Checkpoints and submission files are saved under `$SAVEDIR` defined in the bash script. 
+It is important to remember that the folder is cleaned at every start of any training. Therefore, if you want to preserve a checkpoint or a submission file you should either move or copy to another location than `$SAVEDIR`.
+The Submission Zip is the one required for CodaLab.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Resume Training
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+If a training was not finished or you want to train for more eopchs, you can resume a training by providing the resume flag to source.scripts.train.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+```shell script
+  --resume <PATH-TO-CHECKPOINT>
+```
