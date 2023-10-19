@@ -13,7 +13,7 @@ SCRIPTDIR=$(realpath "$SCRIPTDIR")
 cd $(dirname "$SCRIPTDIR")
 
 # Setup environment (adapt if necessary)
-source /srv/beegfs-benderdata/scratch/${USER}/data/conda/etc/profile.d/conda.sh
+source /srv/beegfs-benderdata/scratch/ac_course_10/data/conda/etc/profile.d/conda.sh
 conda activate py39
 
 # Add environ var
@@ -49,7 +49,7 @@ python -m source.scripts.train \
   --tasks semseg \
   --optimizer_lr 0.0001 \
   --batch_size 16 \
-  --num_epochs 1 \
+  --num_epochs 10 \
   --workers ${SLURM_CPUS_PER_TASK} \
   --workers_validation ${SLURM_CPUS_PER_TASK} \
   --batch_size_validation 16 \

@@ -155,12 +155,34 @@ class ASPPpart(torch.nn.Sequential):
 class ASPP(torch.nn.Module):
     def __init__(self, in_channels, out_channels, rates=(3, 6, 9)):
         super().__init__()
+        
+        self.one_conv = nn.Conv2d(in_channels, out_channels=1, kernel_size=1)
+        self.three_a_conv = ASPPpart(in_channels, out_channels=1, kernel_size=3, stride=1, padding=rates[0], dilation=rates[0]) #nn.Conv2d(in_channels, out_channels=1, kernel_size=3, dilation=rates[0])
+        self.three_b_conv = ASPPpart(in_channels, out_channels=1, kernel_size=3, stride=1, padding=rates[1], dilation=rates[1]) #nn.Conv2d(in_channels, out_channels=1, kernel_size=3, dilation=rates[1])
+        self.three_c_conv = ASPPpart(in_channels, out_channels=1, kernel_size=3, stride=1, padding=rates[2], dilation=rates[2]) #nn.Conv2d(in_channels, out_channels=1, kernel_size=3, dilation=rates[2])
+        self.pool = nn.Sequential([
+            nn.MaxPool2d(kernel_size=2),
+            ASPPpart(in_channels, out_channels, kernel_size=1, stride=1, padding=0, dilation=1)
+        ]) # nn.MaxPool2d(kernel_size=2)
+        # FIXME check if we shouldn't be doing global average pooling instead?
+        
+
+        self.final_conv = nn.Conv2d(in_channels=5, out_channels=out_channels , kernel_size=1, stride=1, padding=0)
+
         # TODO: Implement ASPP properly instead of the following
         self.conv_out = ASPPpart(in_channels, out_channels, kernel_size=1, stride=1, padding=0, dilation=1)
 
     def forward(self, x):
         # TODO: Implement ASPP properly instead of the following
-        out = self.conv_out(x)
+        one = self.one_conv(x)
+        a = self.three_a_conv(x)
+        b = self.three_b_conv(x)
+        c = self.three_c_conv(x)
+        pool = self.pool(x)
+
+        out = self.final_conv(torch.stack([one, a, b, c, pool]))
+        #out = self.conv_out(torch.stack((one, a, b, c, pool)))
+        # out = self.conv_out(x)
         return out
 
 
