@@ -13,7 +13,7 @@ SCRIPTDIR=$(realpath "$SCRIPTDIR")
 cd $(dirname "$SCRIPTDIR")
 
 # Setup environment (adapt if necessary)
-source /srv/beegfs-benderdata/scratch/${USER}/data/conda/etc/profile.d/conda.sh
+source /srv/beegfs-benderdata/scratch/ac_course_10/data/conda/etc/profile.d/conda.sh #changed ${USER} to ac_course_10
 conda activate py39
 
 # Add environ var
@@ -43,17 +43,20 @@ echo "Start training"
 python -m source.scripts.train \
   --log_dir ${SAVEDIR} \
   --dataset_root ${TMPDIR}/miniscapes \
-  --name sbatch_multi \
+  --name task_1_3 \
   --model_name deeplabv3p \
   --optimizer adam \
   --tasks semseg \
   --optimizer_lr 0.0001 \
   --batch_size 16 \
-  --num_epochs 1 \
+  --num_epochs 10 \
+  --pretrained True \
   --workers ${SLURM_CPUS_PER_TASK} \
   --workers_validation ${SLURM_CPUS_PER_TASK} \
   --batch_size_validation 16 \
   --optimizer_float_16 no
+
+  #added pretrained True by Luca
   # ... you can pass further arguments as specified in utils/config.py
   # DO NOT FORGET ADDING BACKSLASHES for additional flags (except the last one)
 

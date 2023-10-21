@@ -29,7 +29,7 @@ class ModelDeepLabV3Plus(torch.nn.Module):
         features = self.encoder(x)
 
         # Uncomment to see the scales of feature pyramid with their respective number of channels.
-        # print(", ".join([f"{k}:{v.shape[1]}" for k, v in features.items()]))
+        #print(", ".join([f"{k}:{v.shape[1]}" for k, v in features.items()]))
 
         lowest_scale = max(features.keys())
 
@@ -38,9 +38,11 @@ class ModelDeepLabV3Plus(torch.nn.Module):
         features_tasks = self.aspp(features_lowest)
 
         predictions_4x, _ = self.decoder(features_tasks, features[4])
-
+        #print("predictions_4x.shape = ", predictions_4x.shape)
+        #print("input_resolution =" , input_resolution)
         predictions_1x = F.interpolate(predictions_4x, size=input_resolution, mode='bilinear', align_corners=False)
-
+        #print("predictions_1x.shape = ", predictions_1x.shape)
+        
         out = {}
         offset = 0
 

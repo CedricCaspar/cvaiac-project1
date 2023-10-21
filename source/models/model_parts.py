@@ -125,22 +125,61 @@ class DecoderDeeplabV3p(torch.nn.Module):
         super(DecoderDeeplabV3p, self).__init__()
 
         # TODO: Implement a proper decoder with skip connections instead of the following
-        self.features_to_predictions = torch.nn.Conv2d(bottleneck_ch, num_out_ch, kernel_size=1, stride=1)
+        #self.features_to_predictions = torch.nn.Conv2d(bottleneck_ch, num_out_ch, kernel_size=1, stride=1)
+        self.skip_4x_1x1_conv = torch.nn.Conv2d(skip_4x_ch, num_out_ch, kernel_size=1, stride=1, bias=False)
+        self.skip_4x_1x1_bn = torch.nn.BatchNorm2d(num_out_ch)
+        self.skip_4x_1x1_relu = torch.nn.ReLU()
+        
+        self.concat_conv = torch.nn.Conv2d(bottleneck_ch + num_out_ch, num_out_ch, kernel_size=3, stride=1, padding=1, bias=False)
+        self.concat_bn = torch.nn.BatchNorm2d(num_out_ch)
+        self.concat_relu = torch.nn.ReLU()
+        
+        self.concat_conv2 = nn.Conv2d(num_out_ch, num_out_ch, kernel_size=3, stride=1, padding=1, bias=False)
+        self.concat_bn2 = nn.BatchNorm2d(num_out_ch)
+        self.concat_relu2 = nn.ReLU()
+        
+        self.concat_conv3 = nn.Conv2d(num_out_ch, num_out_ch, kernel_size=3, stride=1, padding=1, bias=False)
+        self.concat_bn3 = nn.BatchNorm2d(num_out_ch)    
+        self.concat_relu3 = nn.ReLU()
+
 
     def forward(self, features_bottleneck, features_skip_4x):
         """
         DeepLabV3+ style decoder
-        :param features_bottleneck: bottleneck features of scale > 4
-        :param features_skip_4x: features of encoder of scale == 4
+        :param features_bottleneck: bottleneck features of scale > 4 (this should be the output of the ASPP module)
+        :param features_skip_4x: features of encoder of scale == 4 (this should be the output of the encoder)
         :return: features with 256 channels and the final tensor of predictions
         """
         # TODO: Implement a proper decoder with skip connections instead of the following; keep returned
         #       tensors in the same order and of the same shape.
+        
+        skip_features = self.skip_4x_1x1_conv(features_skip_4x)
+        skip_features = self.skip_4x_1x1_bn(skip_features)
+        skip_features = self.skip_4x_1x1_relu(skip_features)
+
         features_4x = F.interpolate(
-            features_bottleneck, size=features_skip_4x.shape[2:], mode='bilinear', align_corners=False
+            features_bottleneck, scale_factor=4, mode='bilinear', align_corners=False
         )
-        predictions_4x = self.features_to_predictions(features_4x)
-        return predictions_4x, features_4x
+        features_concatenated = torch.cat((features_4x, skip_features), dim=1)
+        
+        features_concatenated_3x3 = self.concat_conv(features_concatenated)
+        features_concatenated_3x3 = self.concat_bn(features_concatenated_3x3)
+        features_concatenated_3x3 = self.concat_relu(features_concatenated_3x3)
+        
+        features_concatenated_3x3 = self.concat_conv2(features_concatenated_3x3)
+        features_concatenated_3x3 = self.concat_bn2(features_concatenated_3x3)
+        features_concatenated_3x3 = self.concat_relu2(features_concatenated_3x3)
+        
+        """features_concatenated_3x3 = self.concat_conv3(features_concatenated_3x3)
+        features_concatenated_3x3 = self.concat_bn3(features_concatenated_3x3)  
+        features_concatenated_3x3 = self.concat_relu3(features_concatenated_3x3)"""
+        
+        features_concatenated_3x3_upsampled = F.interpolate(features_concatenated_3x3, scale_factor=4, mode='bilinear', align_corners=False)
+
+        
+        #predictions_4x = self.features_to_predictions(features_4x)
+        #return predictions_4x, features_4x
+        return features_concatenated_3x3_upsampled, features_4x
 
 
 class ASPPpart(torch.nn.Sequential):
@@ -153,14 +192,55 @@ class ASPPpart(torch.nn.Sequential):
 
 
 class ASPP(torch.nn.Module):
-    def __init__(self, in_channels, out_channels, rates=(3, 6, 9)):
+    def __init__(self, in_channels, out_channels, rates=(6, 12, 18)): #originally: rates=(3, 6, 9)
         super().__init__()
         # TODO: Implement ASPP properly instead of the following
-        self.conv_out = ASPPpart(in_channels, out_channels, kernel_size=1, stride=1, padding=0, dilation=1)
+        #self.conv_out = ASPPpart(in_channels, out_channels, kernel_size=1, stride=1, padding=0, dilation=1)
+        # convolutional layers
+        self.aspp1 = ASPPpart(in_channels, out_channels, kernel_size=1, stride=1, padding=0, dilation=1)
+        self.aspp2 = ASPPpart(in_channels, out_channels, kernel_size=3, stride=1, padding=rates[0], dilation=rates[0])
+        self.aspp3 = ASPPpart(in_channels, out_channels, kernel_size=3, stride=1, padding=rates[1], dilation=rates[1])
+        self.aspp4 = ASPPpart(in_channels, out_channels, kernel_size=3, stride=1, padding=rates[2], dilation=rates[2])
+        
+        # pooling layer
+        self.pool_1 = nn.AdaptiveAvgPool2d(1)
+        self.pool_2 = ASPPpart(in_channels, out_channels, kernel_size=1, stride=1, padding=0, dilation=1)
+    
+        #self.pool = nn.AdaptiveAvgPool2d(1)
+        
+        # final 1x1 convolution
+        self.final_conv = nn.Conv2d(5*out_channels, out_channels, 1, bias=False)
+        self.final_bn = nn.BatchNorm2d(out_channels)
+        self.final_relu = nn.ReLU()
+        
 
+        
+        
     def forward(self, x):
         # TODO: Implement ASPP properly instead of the following
-        out = self.conv_out(x)
+        #out = self.conv_out(x)
+        aspp1 = self.aspp1(x)
+        aspp2 = self.aspp2(x)
+        aspp3 = self.aspp3(x)
+        aspp4 = self.aspp4(x)
+        pool = self.pool_1(x)
+        pool = self.pool_2(pool)
+        
+        h, w = x.size(2), x.size(3)
+        pool = nn.functional.interpolate(pool, size=(h, w), mode='bilinear', align_corners=False)
+        
+        #print("aspp1.shape = ", aspp1.shape)
+        #print("aspp2.shape = ", aspp2.shape)
+        #print("aspp3.shape = ", aspp3.shape)
+        #print("aspp4.shape = ", aspp4.shape)
+        #print("pool.shape = ", pool.shape)
+        
+        x = torch.cat([aspp1, aspp2, aspp3, aspp4, pool], dim=1)
+        
+        out = self.final_conv(x)
+        out = self.final_bn(out)
+        out = self.final_relu(out)
+        
         return out
 
 

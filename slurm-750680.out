@@ -1,0 +1,247 @@
+Extract miniscapes
+Start training
+wandb: Currently logged in as: cvaiacteam4 (use `wandb login --relogin` to force relogin)
+{
+    "aug_geom_reflect": false,
+    "aug_geom_scale_max": 1.0,
+    "aug_geom_scale_min": 1.0,
+    "aug_geom_tilt_max_deg": 0.0,
+    "aug_geom_wiggle_max_ratio": 0.0,
+    "aug_input_crop_size": 256,
+    "batch_size": 16,
+    "batch_size_validation": 16,
+    "dataset": "miniscapes",
+    "dataset_root": "/scratch/ac_course_12/miniscapes",
+    "expansion": 2,
+    "log_dir": "/srv/beegfs-benderdata/scratch/ac_course_12/data/ex1_submission",
+    "loss_weight_depth": 0.5,
+    "loss_weight_semseg": 0.5,
+    "lr_scheduler": "poly",
+    "lr_scheduler_power": 0.9,
+    "model_encoder_name": "resnet18",
+    "model_name": "deeplabv3p",
+    "name": "sbatch_multi",
+    "num_bins": 256,
+    "num_epochs": 1,
+    "num_heads": 8,
+    "num_steps_visualization_first": 100,
+    "num_steps_visualization_interval": 1000,
+    "num_transformer_layers": 2,
+    "observe_train_ids": [
+        0,
+        100
+    ],
+    "observe_valid_ids": [
+        0,
+        100
+    ],
+    "optimizer": "adam",
+    "optimizer_float_16": false,
+    "optimizer_lr": 0.0001,
+    "optimizer_momentum": 0.9,
+    "optimizer_weight_decay": 0.001,
+    "prepare_submission": false,
+    "pretrained": false,
+    "resume": null,
+    "tasks": [
+        "semseg"
+    ],
+    "visualize_img_grid_width": 8,
+    "visualize_num_samples_in_batch": 8,
+    "workers": 4,
+    "workers_validation": 4
+}
+Number of samples in train split: 20000
+Number of samples in val split: 2500
+Number of samples in test split: 2500
+ModelDeepLabV3Plus(
+  (encoder): Encoder(
+    (encoder): ResNet(
+      (conv1): Conv2d(3, 64, kernel_size=(7, 7), stride=(2, 2), padding=(3, 3), bias=False)
+      (bn1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (relu): ReLU(inplace=True)
+      (maxpool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+      (layer1): Sequential(
+        (0): BasicBlockWithDilation(
+          (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (relu): ReLU()
+          (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn2): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        )
+        (1): BasicBlockWithDilation(
+          (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (relu): ReLU()
+          (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn2): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        )
+      )
+      (layer2): Sequential(
+        (0): BasicBlockWithDilation(
+          (conv1): Conv2d(64, 128, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1), bias=False)
+          (bn1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (relu): ReLU()
+          (conv2): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn2): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (downsample): Sequential(
+            (0): Conv2d(64, 128, kernel_size=(1, 1), stride=(2, 2), bias=False)
+            (1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          )
+        )
+        (1): BasicBlockWithDilation(
+          (conv1): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (relu): ReLU()
+          (conv2): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn2): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        )
+      )
+      (layer3): Sequential(
+        (0): BasicBlockWithDilation(
+          (conv1): Conv2d(128, 256, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1), bias=False)
+          (bn1): BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (relu): ReLU()
+          (conv2): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn2): BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (downsample): Sequential(
+            (0): Conv2d(128, 256, kernel_size=(1, 1), stride=(2, 2), bias=False)
+            (1): BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          )
+        )
+        (1): BasicBlockWithDilation(
+          (conv1): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn1): BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (relu): ReLU()
+          (conv2): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn2): BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        )
+      )
+      (layer4): Sequential(
+        (0): BasicBlockWithDilation(
+          (conv1): Conv2d(256, 512, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn1): BatchNorm2d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (relu): ReLU()
+          (conv2): Conv2d(512, 512, kernel_size=(3, 3), stride=(1, 1), padding=(2, 2), dilation=(2, 2), bias=False)
+          (bn2): BatchNorm2d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (downsample): Sequential(
+            (0): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (1): BatchNorm2d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          )
+        )
+        (1): BasicBlockWithDilation(
+          (conv1): Conv2d(512, 512, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+          (bn1): BatchNorm2d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+          (relu): ReLU()
+          (conv2): Conv2d(512, 512, kernel_size=(3, 3), stride=(1, 1), padding=(2, 2), dilation=(2, 2), bias=False)
+          (bn2): BatchNorm2d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        )
+      )
+    )
+  )
+  (aspp): ASPP(
+    (conv_out): ASPPpart(
+      (0): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1), bias=False)
+      (1): BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (2): ReLU()
+    )
+  )
+  (decoder): DecoderDeeplabV3p(
+    (features_to_predictions): Conv2d(256, 19, kernel_size=(1, 1), stride=(1, 1))
+  )
+)
+wandb: Tracking run with wandb version 0.12.2
+wandb: Syncing run T04_1017-1700_sbatch_multi_a04c5
+wandb:  View project at https://wandb.ai/cvaiacteam4/CVAIAC-Ex1
+wandb:  View run at https://wandb.ai/cvaiacteam4/CVAIAC-Ex1/runs/18yo68qc
+wandb: Run data is saved locally in /scratch/ac_course_12/wandb/run-20231017_170100-18yo68qc
+wandb: Run `wandb offline` to turn off syncing.
+GPU available: True, used: True
+TPU available: False, using: 0 TPU cores
+IPU available: False, using: 0 IPUs
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+Set SLURM handle signals.
+
+Validation sanity check: 0it [00:00, ?it/s]Validation sanity check:   0% 0/1 [00:00<?, ?it/s]                                                  Training: -1it [00:00, ?it/s]Training:   0% 0/1407 [00:00<00:00, 27962.03it/s]Epoch 0:   0% 0/1407 [00:00<00:00, 6269.51it/s]  Epoch 0:   7% 100/1407 [00:28<06:15,  3.48it/s]Epoch 0:   7% 100/1407 [00:29<06:15,  3.48it/s, loss=0.594, v_num=qc_0, loss_train/semseg=1.070, loss_train/total=0.535]Epoch 0:  14% 200/1407 [01:00<06:01,  3.34it/s, loss=0.594, v_num=qc_0, loss_train/semseg=1.070, loss_train/total=0.535]Epoch 0:  14% 200/1407 [01:00<06:01,  3.34it/s, loss=0.497, v_num=qc_0, loss_train/semseg=0.934, loss_train/total=0.467]Epoch 0:  21% 300/1407 [01:28<05:27,  3.38it/s, loss=0.497, v_num=qc_0, loss_train/semseg=0.934, loss_train/total=0.467]Epoch 0:  21% 300/1407 [01:28<05:27,  3.38it/s, loss=0.424, v_num=qc_0, loss_train/semseg=0.765, loss_train/total=0.383]Epoch 0:  28% 400/1407 [01:57<04:54,  3.41it/s, loss=0.424, v_num=qc_0, loss_train/semseg=0.765, loss_train/total=0.383]Epoch 0:  28% 400/1407 [01:57<04:55,  3.41it/s, loss=0.419, v_num=qc_0, loss_train/semseg=0.811, loss_train/total=0.406]Epoch 0:  36% 500/1407 [02:25<04:23,  3.45it/s, loss=0.419, v_num=qc_0, loss_train/semseg=0.811, loss_train/total=0.406]Epoch 0:  36% 500/1407 [02:25<04:23,  3.45it/s, loss=0.363, v_num=qc_0, loss_train/semseg=0.743, loss_train/total=0.372]Epoch 0:  43% 600/1407 [02:52<03:51,  3.48it/s, loss=0.363, v_num=qc_0, loss_train/semseg=0.743, loss_train/total=0.372]Epoch 0:  43% 600/1407 [02:52<03:51,  3.48it/s, loss=0.363, v_num=qc_0, loss_train/semseg=0.777, loss_train/total=0.389]Epoch 0:  50% 700/1407 [03:20<03:22,  3.49it/s, loss=0.363, v_num=qc_0, loss_train/semseg=0.777, loss_train/total=0.389]Epoch 0:  50% 700/1407 [03:20<03:22,  3.49it/s, loss=0.361, v_num=qc_0, loss_train/semseg=0.841, loss_train/total=0.420]Epoch 0:  57% 800/1407 [03:49<02:53,  3.49it/s, loss=0.361, v_num=qc_0, loss_train/semseg=0.841, loss_train/total=0.420]Epoch 0:  57% 800/1407 [03:49<02:53,  3.49it/s, loss=0.319, v_num=qc_0, loss_train/semseg=0.553, loss_train/total=0.277]Epoch 0:  64% 900/1407 [04:18<02:25,  3.48it/s, loss=0.319, v_num=qc_0, loss_train/semseg=0.553, loss_train/total=0.277]Epoch 0:  64% 900/1407 [04:18<02:25,  3.48it/s, loss=0.326, v_num=qc_0, loss_train/semseg=0.795, loss_train/total=0.397]Epoch 0:  71% 1000/1407 [04:46<01:56,  3.50it/s, loss=0.326, v_num=qc_0, loss_train/semseg=0.795, loss_train/total=0.397]Epoch 0:  71% 1000/1407 [04:46<01:56,  3.50it/s, loss=0.292, v_num=qc_0, loss_train/semseg=0.536, loss_train/total=0.268]Epoch 0:  78% 1100/1407 [05:14<01:27,  3.51it/s, loss=0.292, v_num=qc_0, loss_train/semseg=0.536, loss_train/total=0.268]Epoch 0:  78% 1100/1407 [05:14<01:27,  3.51it/s, loss=0.326, v_num=qc_0, loss_train/semseg=0.628, loss_train/total=0.314]Epoch 0:  85% 1200/1407 [05:45<00:59,  3.47it/s, loss=0.326, v_num=qc_0, loss_train/semseg=0.628, loss_train/total=0.314]Epoch 0:  85% 1200/1407 [05:46<00:59,  3.47it/s, loss=0.303, v_num=qc_0, loss_train/semseg=0.551, loss_train/total=0.276]Epoch 0:  92% 1300/1407 [06:00<00:29,  3.61it/s, loss=0.303, v_num=qc_0, loss_train/semseg=0.551, loss_train/total=0.276]
+Validating: 0it [00:00, ?it/s][A
+Validating:   0% 0/157 [00:00<?, ?it/s][A
+Validating:  64% 100/157 [00:12<00:06,  8.21it/s][AEpoch 0: 100% 1400/1407 [06:12<00:01,  3.76it/s, loss=0.303, v_num=qc_0, loss_train/semseg=0.551, loss_train/total=0.276]
+Validating: 100% 157/157 [00:18<00:00,  8.59it/s][AEpoch 0: 100% 1407/1407 [06:19<00:00,  3.71it/s, loss=0.303, v_num=qc_0, loss_train/semseg=0.551, loss_train/total=0.276]Epoch 0: 100% 1407/1407 [06:21<00:00,  3.70it/s, loss=0.289, v_num=qc_0, loss_train/semseg=0.591, loss_train/total=0.296]
+                                                 [A/srv/beegfs-benderdata/scratch/ac_course_10/data/conda_envs/py39/lib/python3.9/site-packages/torch/optim/lr_scheduler.py:216: UserWarning: Please also save or load the state of the optimizer when saving or loading the scheduler.
+  warnings.warn(SAVE_STATE_WARNING, UserWarning)
+Epoch 0: 100% 1407/1407 [06:22<00:00,  3.68it/s, loss=0.289, v_num=qc_0, loss_train/semseg=0.591, loss_train/total=0.296]LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+
+Testing: 0it [00:00, ?it/s]Testing:  64% 100/157 [00:47<00:26,  2.11it/s]Testing: 100% 157/157 [01:13<00:00,  2.14it/s]--------------------------------------------------------------------------------
+DATALOADER:0 TEST RESULTS
+{}
+--------------------------------------------------------------------------------
+Testing: 100% 157/157 [01:13<00:00,  2.13it/s]
+wandb: Waiting for W&B process to finish, PID 21261
+wandb: Program ended successfully.
+wandb: - 3.68MB of 3.68MB uploaded (0.00MB deduped)wandb: \ 3.68MB of 3.68MB uploaded (0.00MB deduped)wandb: | 3.68MB of 3.69MB uploaded (0.00MB deduped)wandb: / 3.68MB of 3.69MB uploaded (0.00MB deduped)wandb: - 3.68MB of 3.69MB uploaded (0.00MB deduped)wandb: \ 3.68MB of 3.69MB uploaded (0.00MB deduped)wandb: | 3.69MB of 3.69MB uploaded (0.00MB deduped)wandb: / 3.69MB of 3.69MB uploaded (0.00MB deduped)wandb: - 3.69MB of 3.69MB uploaded (0.00MB deduped)wandb: \ 3.69MB of 3.69MB uploaded (0.00MB deduped)wandb: | 3.69MB of 3.69MB uploaded (0.00MB deduped)wandb: / 3.69MB of 3.69MB uploaded (0.00MB deduped)wandb:                                                                                
+wandb: Find user logs for this run at: /scratch/ac_course_12/wandb/run-20231017_170100-18yo68qc/logs/debug.log
+wandb: Find internal logs for this run at: /scratch/ac_course_12/wandb/run-20231017_170100-18yo68qc/logs/debug-internal.log
+wandb: Run summary:
+wandb:                               epoch 0
+wandb:                   loss_train/semseg 0.59102
+wandb:                    loss_train/total 0.29551
+wandb:                     loss_val/semseg 0.53353
+wandb:                      loss_val/total 0.53353
+wandb:              metrics_summary/semseg 0.0
+wandb:               metrics_summary/total 0.0
+wandb:         metrics_task_semseg/bicycle 25.30023
+wandb:        metrics_task_semseg/building 74.56236
+wandb:             metrics_task_semseg/bus 39.76955
+wandb:             metrics_task_semseg/car 66.0921
+wandb:           metrics_task_semseg/fence 21.40834
+wandb:        metrics_task_semseg/mean_iou 44.08239
+wandb:      metrics_task_semseg/motorcycle 19.68645
+wandb:          metrics_task_semseg/person 40.07504
+wandb:            metrics_task_semseg/pole 12.11447
+wandb:           metrics_task_semseg/rider 27.11129
+wandb:            metrics_task_semseg/road 91.05962
+wandb:        metrics_task_semseg/sidewalk 68.73834
+wandb:             metrics_task_semseg/sky 90.8514
+wandb:         metrics_task_semseg/terrain 63.2598
+wandb:   metrics_task_semseg/traffic_light 0.0
+wandb:    metrics_task_semseg/traffic_sign 34.78946
+wandb:           metrics_task_semseg/train 29.80723
+wandb:           metrics_task_semseg/truck 26.69086
+wandb:      metrics_task_semseg/vegetation 69.76048
+wandb:            metrics_task_semseg/wall 36.48838
+wandb:                          trainer/LR 0.0
+wandb:                 trainer/global_step 1249
+wandb: Run history:
+wandb:                               epoch ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:                   loss_train/semseg █▆▅▅▄▃▄▄▄▃▄▃▂▄▂▁▂▄▂▁▂▂▂▁▂
+wandb:                    loss_train/total █▆▅▅▄▃▄▄▄▃▄▃▂▄▂▁▂▄▂▁▂▂▂▁▂
+wandb:                     loss_val/semseg ▁
+wandb:                      loss_val/total ▁
+wandb:              metrics_summary/semseg ▁
+wandb:               metrics_summary/total ▁
+wandb:         metrics_task_semseg/bicycle ▁
+wandb:        metrics_task_semseg/building ▁
+wandb:             metrics_task_semseg/bus ▁
+wandb:             metrics_task_semseg/car ▁
+wandb:           metrics_task_semseg/fence ▁
+wandb:        metrics_task_semseg/mean_iou ▁
+wandb:      metrics_task_semseg/motorcycle ▁
+wandb:          metrics_task_semseg/person ▁
+wandb:            metrics_task_semseg/pole ▁
+wandb:           metrics_task_semseg/rider ▁
+wandb:            metrics_task_semseg/road ▁
+wandb:        metrics_task_semseg/sidewalk ▁
+wandb:             metrics_task_semseg/sky ▁
+wandb:         metrics_task_semseg/terrain ▁
+wandb:   metrics_task_semseg/traffic_light ▁
+wandb:    metrics_task_semseg/traffic_sign ▁
+wandb:           metrics_task_semseg/train ▁
+wandb:           metrics_task_semseg/truck ▁
+wandb:      metrics_task_semseg/vegetation ▁
+wandb:            metrics_task_semseg/wall ▁
+wandb:                          trainer/LR ▁
+wandb:                 trainer/global_step ▁▁▂▂▂▂▃▃▃▄▄▄▅▅▅▅▆▆▆▇▇▇▇███
+wandb: Synced 6 W&B file(s), 4 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: 
+wandb: Synced T04_1017-1700_sbatch_multi_a04c5: https://wandb.ai/cvaiacteam4/CVAIAC-Ex1/runs/18yo68qc
+

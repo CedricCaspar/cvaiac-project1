@@ -5,7 +5,7 @@ SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 cd $SCRIPT_DIR
 
 # Setup environment (adapt if necessary)
-source /srv/beegfs-benderdata/scratch/${USER}/data/conda/etc/profile.d/conda.sh
+source /srv/beegfs-benderdata/scratch/ac_course_10/data/conda/etc/profile.d/conda.sh #changed ${USER} to ac_course_10
 conda activate py39
 
 export DATA=/srv/beegfs-benderdata/scratch/ac_course/data/project_1/miniscapes.tar
@@ -40,9 +40,10 @@ python -m source.scripts.train \
   --tasks semseg \
   --optimizer_lr 0.0001 \
   --batch_size 16 \
+  --pretrained True \
   --num_epochs 1 \
-  --workers ${SLURM_CPUS_PER_TASK} \
-  --workers_validation ${SLURM_CPUS_PER_TASK} \
+  --workers 4 \
+  --workers_validation 4 \
   --batch_size_validation 16 \
   --optimizer_float_16 no
   # ... you can pass further arguments as specified in utils/config.py
