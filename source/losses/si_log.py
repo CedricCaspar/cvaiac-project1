@@ -42,7 +42,7 @@ class SILogLoss(torch.nn.Module):
         valid_pixels_mask = ~invalid_pixels_mask
         
         #difference between log(input) and log(target) including epsilon to avoid log(0):
-        diff = torch.log(input + self.eps) - torch.log(target + self.eps)
+        diff = torch.log(target + self.eps) - torch.log(input + self.eps)
         
         # compute variance of the difference only using valid pixels:
         variance =  (diff[valid_pixels_mask]**2).mean()
