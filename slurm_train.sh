@@ -49,7 +49,7 @@ python -m source.scripts.train \
   --tasks semseg \
   --optimizer_lr 0.0001 \
   --batch_size 16 \
-  --num_epochs 10 \
+  --num_epochs 80 \
   --pretrained True \
   --workers ${SLURM_CPUS_PER_TASK} \
   --workers_validation ${SLURM_CPUS_PER_TASK} \

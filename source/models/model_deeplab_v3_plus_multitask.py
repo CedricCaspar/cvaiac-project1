@@ -1,5 +1,6 @@
 import torch
 import torch.nn.functional as F
+import torch.nn as nn
 
 from source.models.model_parts import Encoder, get_encoder_channel_counts, ASPP, DecoderDeeplabV3p
 
@@ -17,11 +18,21 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
         )
 
         ch_out_encoder_bottleneck, ch_out_encoder_4x = get_encoder_channel_counts(cfg.model_encoder_name)
-
+        ch_out = sum(outputs_desc.values()) # TODO: does this make sense? (Copied from ModelDeepLabV3Plus.py)
         aspps = {}
         decoders = {}
 
         # TODO: Implement aspps and decoders for each task as a ModuleDict.
+        
+        self.aspps = nn.ModuleDict({
+                'aspp1': ASPP(ch_out_encoder_bottleneck, 256),
+                'aspp2': ASPP(ch_out_encoder_bottleneck, 256)
+        })
+        
+        self.decoders = nn.ModuleDict({
+                'decoder1': DecoderDeeplabV3p(256, ch_out_encoder_4x, ch_out),
+                'decoder2': DecoderDeeplabV3p(256, ch_out_encoder_4x, ch_out)
+        })
 
     def forward(self, x):
         input_resolution = (x.shape[2], x.shape[3])
