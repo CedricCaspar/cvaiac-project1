@@ -4,7 +4,6 @@ import torch.nn as nn
 
 from source.models.model_parts import Encoder, get_encoder_channel_counts, ASPP, DecoderDeeplabV3p
 
-
 class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
     def __init__(self, cfg, outputs_desc):
         super().__init__()
@@ -18,21 +17,21 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
         )
 
         ch_out_encoder_bottleneck, ch_out_encoder_4x = get_encoder_channel_counts(cfg.model_encoder_name)
-        ch_out = sum(outputs_desc.values()) # TODO: does this make sense? (Copied from ModelDeepLabV3Plus.py)
         aspps = {}
         decoders = {}
 
         # TODO: Implement aspps and decoders for each task as a ModuleDict.
         
-        self.aspps = nn.ModuleDict({
-                'aspp1': ASPP(ch_out_encoder_bottleneck, 256),
-                'aspp2': ASPP(ch_out_encoder_bottleneck, 256)
-        })
         
-        self.decoders = nn.ModuleDict({
-                'decoder1': DecoderDeeplabV3p(256, ch_out_encoder_4x, ch_out),
-                'decoder2': DecoderDeeplabV3p(256, ch_out_encoder_4x, ch_out)
-        })
+        for task, num_ch in self.outputs_desc.items():
+            aspp = ASPP(ch_out_encoder_bottleneck, 256) #TODO should num_ch here maybe be 256 instead of num_ch?
+            decoder = DecoderDeeplabV3p(256, ch_out_encoder_4x, num_ch) #TODO should first num_ch here maybe be 256?
+            aspps[task] = aspp
+            decoders[task] = decoder
+            
+        self.aspps = nn.ModuleDict(aspps)
+        self.decoders = nn.ModuleDict(decoders)
+        
 
     def forward(self, x):
         input_resolution = (x.shape[2], x.shape[3])
@@ -42,8 +41,17 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
         lowest_scale = max(features.keys())
 
         features_lowest = features[lowest_scale]
-
+        
         out = {}
+        
+        for task in self.outputs_desc.keys():
+            features_aspp = self.aspps[task](features_lowest)
+            predictions_4x, _ = self.decoders[task](features_aspp, features[4])
+            predictions_1x = F.interpolate(predictions_4x, size=input_resolution, mode='bilinear', align_corners=False)
+            if(task == "depth"):
+                predictions_1x = predictions_1x.exp().clamp(0.1, 300.0)
+            out[task] = predictions_1x
+        
 
         # TODO: implement the forward pass for each task as in the previous exercise.
         # However, now task's aspp and decoder need to be forwarded separately.

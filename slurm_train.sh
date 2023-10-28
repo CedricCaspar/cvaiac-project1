@@ -43,14 +43,16 @@ echo "Start training"
 python -m source.scripts.train \
   --log_dir ${SAVEDIR} \
   --dataset_root ${TMPDIR}/miniscapes \
-  --name task_1_3 \
+  --name task_2 \
   --model_name deeplabv3p \
   --optimizer adam \
-  --tasks semseg \
+  --tasks depth semseg \
   --optimizer_lr 0.0001 \
   --batch_size 16 \
-  --num_epochs 80 \
+  --num_epochs 16 \
   --pretrained True \
+  --loss_weight_semseg 0.75 \
+  --loss_weight_depth 0.25 \
   --workers ${SLURM_CPUS_PER_TASK} \
   --workers_validation ${SLURM_CPUS_PER_TASK} \
   --batch_size_validation 16 \

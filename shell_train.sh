@@ -34,15 +34,17 @@ echo "Start training"
 python -m source.scripts.train \
   --log_dir ${SAVEDIR} \
   --dataset_root ${TMPDIR}/miniscapes \
-  --name Default \
-  --model_name deeplabv3p \
+  --name task_3 \
+  --model_name deeplabv3p_multitask \
   --optimizer adam \
-  --tasks semseg \
+  --tasks depth semseg \
   --optimizer_lr 0.0001 \
   --batch_size 16 \
   --pretrained True \
   --num_epochs 1 \
   --workers 4 \
+  --loss_weight_semseg 0.5 \
+  --loss_weight_depth 0.5 \
   --workers_validation 4 \
   --batch_size_validation 16 \
   --optimizer_float_16 no
