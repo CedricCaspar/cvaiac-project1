@@ -34,10 +34,10 @@ echo "Start training"
 python -m source.scripts.train \
   --log_dir ${SAVEDIR} \
   --dataset_root ${TMPDIR}/miniscapes \
-  --name task_3 \
-  --model_name deeplabv3p_multitask \
+  --name task_4 \
+  --model_name adaptive_depth \
   --optimizer adam \
-  --tasks depth semseg \
+  --tasks depth \
   --optimizer_lr 0.0001 \
   --batch_size 16 \
   --pretrained True \
@@ -45,6 +45,7 @@ python -m source.scripts.train \
   --workers 4 \
   --loss_weight_semseg 0.5 \
   --loss_weight_depth 0.5 \
+  --num_transformer_layers 1 \
   --workers_validation 4 \
   --batch_size_validation 16 \
   --optimizer_float_16 no

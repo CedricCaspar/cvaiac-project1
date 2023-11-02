@@ -194,7 +194,7 @@ class ASPPpart(torch.nn.Sequential):
 
 
 class ASPP(torch.nn.Module):
-    def __init__(self, in_channels, out_channels, rates=(6, 12, 18)): #originally: rates=(3, 6, 9)
+    def __init__(self, in_channels, out_channels, rates=(3, 6, 9)):
         super().__init__()
         # TODO: Implement ASPP properly instead of the following
         #self.conv_out = ASPPpart(in_channels, out_channels, kernel_size=1, stride=1, padding=0, dilation=1)
@@ -279,6 +279,17 @@ class SelfAttention(torch.nn.Module):
         # TODO: Implement self attention, you need a projection
         # and the normalization layer
         
+        # Layer normalization for query, key, and value
+        #self.normalize_q = nn.LayerNorm(dim)
+        #self.normalize_k = nn.LayerNorm(dim)
+        #self.normalize_v = nn.LayerNorm(dim)
+        
+        self.normalize_x = nn.LayerNorm(dim)
+        
+        self.query = nn.Linear(dim, dim)
+        self.key = nn.Linear(dim, dim)
+        self.value = nn.Linear(dim, dim)
+        
     def forward(self, x, pos_embed):
         """
         Pre-normalziation style self-attetion
@@ -287,6 +298,9 @@ class SelfAttention(torch.nn.Module):
         :return: tensor processed with output shape same as input
         """
         B, N, C = x.shape
+        #print("----------X--------------")
+        #print(x)
+        #print("----------X--------------")
 
         # TODO: Implement self attention, you need:
         # 1. obtain query, key, value
@@ -301,8 +315,78 @@ class SelfAttention(torch.nn.Module):
         # Remember that also the positional embedding needs to follow a similar rearrangement
         # to be consistent with the shapes of the query
         # Remember to rearrange the output tensor such that the output shape is B N C again
-        x = self.out(x)
-        return x
+        
+        # normalize input with LayerNorm and then get q, k and v
+        '''x_normalized_q = self.normalize_q(x)
+        x_normalized_k = self.normalize_k(x)
+        x_normalized_v = self.normalize_v(x)'''
+        
+        x_normalized = self.normalize_x(x)
+        #x_normalized = nn.LayerNorm([N,C])(x)     #TODO: Which of these?
+        #x_normalized = nn.LayerNorm(C)(x)
+        
+        #x_normalized_q = self.normalize_q(x)
+        #x_normalized_k = self.normalize_k(x)
+        #x_normalized_v = self.normalize_v(x)
+           
+        q = self.query(x_normalized)
+        k = self.key(x_normalized)
+        v = self.value(x_normalized)
+        
+        if pos_embed is not None:
+            q = q + pos_embed
+        
+        # Rearange the tensors to have the shape (B, N, num_heads, C // num_heads)
+        q = q.reshape(B, N, self.num_heads, C // self.num_heads)
+        k = k.reshape(B, N, self.num_heads, C // self.num_heads)
+        v = v.reshape(B, N, self.num_heads, C // self.num_heads)
+        
+        # Permute the tensors such that they have shape q:(B, num_heads, N, C // num_heads), k:(B,num_heads, C // num_heads, N), v:(B, num_heads, N, C // num_heads)
+        # such that the matrix multiplication can be performed
+        q = q.permute(0, 2, 1, 3)
+        k = k.permute(0, 2, 1, 3)
+        v = v.permute(0, 2, 1, 3)
+        
+        #reshape again
+        q = q.reshape(B*self.num_heads, N, C // self.num_heads)
+        k = k.reshape(B*self.num_heads, N, C // self.num_heads)
+        v = v.reshape(B*self.num_heads, N, C // self.num_heads)
+        
+        # compute similarity
+        
+        #print("q.shape = ", q.shape)
+        #print("k.shape = ", k.shape)
+        #print(q)
+        #print(k)
+        print("C = ", C)
+        
+        similarity = torch.matmul(q, k.transpose(-2,-1)) / (C ** 0.5); # TODO: Maybe use C // num_heads instead of C
+        #print("similarity.shape = ", similarity.shape)
+        #print(similarity) HERE ALSO NANs
+        
+        # compute softmax of similarity
+        softmax_similarity = torch.nn.functional.softmax(similarity, dim=-1)
+        
+        # compute the convex combination of the values based on softmax of similarity
+        out = torch.matmul(softmax_similarity, v)
+        
+        # Rearange the tensors to have the shape (B, N, C)
+        #print("(before reshaping) out.shape = ", out.shape)
+        out = out.contiguous()
+        out = out.reshape(B, self.num_heads, N, C // self.num_heads)
+        out = out.permute(0, 2, 1, 3)
+        out = out.reshape(B, N, C)
+        #print("(after reshaping / before last linear layer) out.shape = ", out.shape)
+        # apply final linear layer to the softmax_similiartiy
+        out = self.out(out)
+        #x = self.out(x)
+        #print("out.shape = ", out.shape) #HERE WE HAVE NANs
+        #print(out)
+        #print("----------OUT--------------")
+        #print(out)
+        #print("----------OUT--------------")
+        
+        return out
 
 
 class TransformerBlock(torch.nn.Module):
@@ -317,6 +401,7 @@ class TransformerBlock(torch.nn.Module):
         x = self.attn(x, pos_embed) + x
         x = self.mlp(x) + x
         return x
+
     
 
 class LatentsExtractor(torch.nn.Module):
