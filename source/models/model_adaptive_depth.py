@@ -28,10 +28,9 @@ class ModelAdaptiveDepth(torch.nn.Module):
 
         self.transformer_blocks = nn.ModuleList()
         for i in range (cfg.num_transformer_layers):
-            self.transformer_blocks.append(TransformerBlock(cfg.num_bins, cfg.num_heads, cfg.expansion))
+            self.transformer_blocks.append(TransformerBlock(256, cfg.num_heads, cfg.expansion))
         
-        self.linear = nn.Linear(cfg.num_bins, 1)
-        #self.conv2d = nn.Conv2d(256, 1, kernel_size=1)
+        self.linear = nn.Linear(256, 1)
         #self.latents = nn.Parameter(torch.randn(1, cfg.num_bins, 256), requires_grad=True)
         #depth_values = torch.linspace(0.1, 100.0, cfg.num_bins).view(1, cfg.num_bins, 1, 1)
         #self.depth_values = nn.Parameter(depth_values, requires_grad=False)
@@ -59,104 +58,26 @@ class ModelAdaptiveDepth(torch.nn.Module):
         #    the bins: softmax of the dot product between queries and latents
         # The predefined depth_values and latents, will become learnable and 
         # determined by the specific input
-        
-        '''print("self.latents.shape:", self.latents.shape)
-        test_latents = self.latents.repeat(B, 1, 1)
-        print("test_latenst.shape:", test_latents.shape)
-        
-        similarity = torch.einsum("bcij,bnc->bnij", queries, self.latents.repeat(B, 1, 1))
-        print("Shape of similarity:", similarity.shape)
-        f_softmax = F.softmax(similarity, dim=1)
-        print("Shape of f_softmax:", f_softmax.shape)
-        
-        print("self.depth_values.shape:", self.depth_values.shape)
-        test_depth_values = self.depth_values.repeat(B, 1, 1, 1)
-        print("test_depth_values.shape:", test_depth_values.shape)
-        
-        mult = f_softmax * test_depth_values
-        print("Shape of mult:", mult.shape)
-        
-        sum = mult.sum(dim=1, keepdim=True)
-        print("Shape of sum:", sum.shape)'''
-        print("----------Features4x--------------")
-        print(features_4x)
-        print("----------Features4x--------------")
-        
+
         #extract latents
         latents = self.extract_latents(features_4x) #TODO: which of these?
-        #latents = self.extract_latents(queries)
-        #print("Shape of latents (before transformer blocks):", latents.shape)
-        
-        #process with transformer blocks
-        print("----------BEFORE TRANSFORMER--------------")
-        print(latents)
-        print("----------BEFORE TRANSFORMER--------------")
         
         for block in self.transformer_blocks:
             latents = block(latents)
-        '''print("Shape of queries:", queries.shape)
-        print("Shape of latents:", latents.shape)
-        
-        depth_values = self.linear(latents)
-        print("Shape of test:", test.shape)
-        print(test)
-        test2 = test.unsqueeze(3)
-        print("Shape of test2:", test2.shape)
-        print(test2)'''
-        
-        #print("shape of latents:", latents.shape)
-        '''latents_reshaped = latents.view(latents.size(0), latents.size(1), 1, 1)  # Reshape to add dummy height and width
-        print("Shape of latents_reshaped:", latents_reshaped.shape)
-        depth_values = self.conv2d(latents_reshaped)#TODO: project latents to scalar values to obtain depth values
-        print("Shape of depth_values:", depth_values.shape)
-        depth_values = depth_values.unsqueeze(3)
-        
-        print("Shape of depth_values (unsqueezed)):", depth_values.shape)'''
-        print("----------TransformerOUT--------------")
-        print(latents)
-        print("----------TransformerOUT--------------")
-        
-        #print("----------DEPTH_VALUES1--------------")
+
         depth_values = self.linear(latents) #[B, N, 1]
-        #print(depth_values)
-        #print("----------DEPTH_VALUES1--------------")
-        
-        #print("----------DEPTH_VALUES2--------------")
-        depth_values = depth_values.unsqueeze(3) #[B, N, 1, 1]
-        #print(depth_values)
-        #print("----------DEPTH_VALUES2--------------")
-        
-        #print("depth_values.shape = ", depth_values.shape)
-        #print(depth_values)
-        
-        #depth_values = torch.mean(latents, dim=-1, keepdim=True)
-        #depth_values = depth_values.unsqueeze(3)
-        #print("Shape of depth_values:", depth_values.shape)
-        #print("Shape of depth_values2:", depth_values2.shape)
+        print("depth_values.shape", depth_values.shape)
+        print(depth_values)
+        depth_values = depth_values.unsqueeze(3)
+        print("depth_values2.shape", depth_values.shape)
+        print(depth_values)
         
         
         similarity = torch.einsum("bcij,bnc->bnij", queries, latents) #[B,N,H,W]
-        #print("----------SIMILARITY--------------")
-        #print(similarity)
-        #print("----------SIMILARITY--------------")
         
-        #print("Shape of similarity:", similarity.shape)
-        #print("Shape of depth_values:", depth_values.shape)
-
         predictions_4x = (F.softmax(similarity, dim=-1) * depth_values).sum(dim=1, keepdim=True)
-        #print("----------PRED4x--------------")
-        #print(predictions_4x)
-        #print("----------PRED4x--------------")
         predictions_1x = F.interpolate(predictions_4x, size=input_resolution, mode='bilinear', align_corners=False)  
-        #print("----------PRED1x--------------")
-        #print(predictions_1x)
-        #print("----------PRED1x--------------")
 
-        
-        # given code:
-        #similarity = torch.einsum("bcij,bnc->bnij", queries, self.latents.repeat(B, 1, 1))
-        #predictions_4x = (F.softmax(similarity, dim=1) * self.depth_values.repeat(B, 1, 1, 1)).sum(dim=1, keepdim=True)
-        #predictions_1x = F.interpolate(predictions_4x, size=input_resolution, mode='bilinear', align_corners=False)
 
         out = {}
         offset = 0
@@ -165,9 +86,5 @@ class ModelAdaptiveDepth(torch.nn.Module):
             current_precition = predictions_1x[:, offset:offset+num_ch, :, :]
             out[task] = current_precition
             offset += num_ch
-            
-        print("----------OUT--------------")
-        print(out)
-        print("----------OUT_final--------------")
 
         return out
