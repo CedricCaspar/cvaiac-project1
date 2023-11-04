@@ -41,11 +41,11 @@ python -m source.scripts.train \
   --optimizer_lr 0.0001 \
   --batch_size 16 \
   --pretrained True \
-  --num_epochs 1 \
+  --num_epochs 16 \
   --workers 4 \
   --loss_weight_semseg 0.5 \
   --loss_weight_depth 0.5 \
-  --num_transformer_layers 1 \
+  --num_transformer_layers 3 \
   --workers_validation 4 \
   --batch_size_validation 16 \
   --optimizer_float_16 no

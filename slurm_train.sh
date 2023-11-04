@@ -49,9 +49,9 @@ python -m source.scripts.train \
   --tasks depth \
   --optimizer_lr 0.0001 \
   --batch_size 16 \
-  --num_epochs 1 \
+  --num_epochs 16 \
   --pretrained True \
-  --num_transformer_layers 1 \
+  --num_transformer_layers 2 \
   --workers ${SLURM_CPUS_PER_TASK} \
   --workers_validation ${SLURM_CPUS_PER_TASK} \
   --batch_size_validation 16 \
