@@ -26,7 +26,7 @@ def main():
     # Resolve name task
     experiment_name = "Experiment" + "".join(sorted([s.capitalize() for s in cfg.tasks]))
     model = eval(experiment_name)(cfg)
-
+        
     timestamp = datetime.now().strftime('%m%d-%H%M')
     run_name = f'T{TEAM_ID:02d}_{timestamp}_{cfg.name}_{str(uuid.uuid4())[:5]}'
 

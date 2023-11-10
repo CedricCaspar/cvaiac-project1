@@ -275,14 +275,6 @@ class SelfAttention(torch.nn.Module):
         self.out = nn.Linear(dim, dim)
         self.temperature = 1.0
         self.dropout = nn.Dropout(dropout)
-
-        # TODO: Implement self attention, you need a projection
-        # and the normalization layer
-        
-        # Layer normalization for query, key, and value
-        #self.normalize_q = nn.LayerNorm(dim)
-        #self.normalize_k = nn.LayerNorm(dim)
-        #self.normalize_v = nn.LayerNorm(dim)
         
         self.normalize_x = nn.LayerNorm(dim)
         
@@ -298,98 +290,44 @@ class SelfAttention(torch.nn.Module):
         :return: tensor processed with output shape same as input
         """
         B, N, C = x.shape
-        #print("----------X--------------")
-        #print(x)
-        #print("----------X--------------")
-
-        # TODO: Implement self attention, you need:
-        # 1. obtain query, key, value
-        # 2. if positional embed is not none add to the query tensor
-        # 3. compute the similairty between query and key (dot product)
-        # 4. obtain the convex combination of the values based on softmax of similarity
-        # Remember that the num_heads speciifc the number of indepdendt heads to unpack
-        # the operation in. Namely 2 heads, means that the channels are unpacked into 
-        # 2 independent: something.reshape(B, N, self.num_heads, C // self.num_heads)
-        # and rearrange accordingly to perform the operation such that you work only with
-        # N and self.dim // self.num_heads
-        # Remember that also the positional embedding needs to follow a similar rearrangement
-        # to be consistent with the shapes of the query
-        # Remember to rearrange the output tensor such that the output shape is B N C again
         
+        # normalize x
         x_normalized = self.normalize_x(x)
-        #x_normalized = nn.LayerNorm([N,C])(x)     #TODO: Which of these?
-        #x_normalized = nn.LayerNorm(C)(x)
-        
-        #x_normalized_q = self.normalize_q(x)
-        #x_normalized_k = self.normalize_k(x)
-        #x_normalized_v = self.normalize_v(x)
-           
-        q = self.query(x_normalized) #[B, N, C]
-        k = self.key(x_normalized) #[B, N, C]
-        v = self.value(x_normalized) #[B, N, C]
+
+        # calulate query, key, and value 
+        q = self.query(x_normalized)
+        k = self.key(x_normalized) 
+        v = self.value(x_normalized) 
         
         if pos_embed is not None:
             q = q + pos_embed
         
-        # Rearange the tensors to have the shape (B, N, num_heads, C // num_heads)
-        q = q.reshape(B, N, self.num_heads, C // self.num_heads) #[B, N, num_heads, C // num_heads]
-        k = k.reshape(B, N, self.num_heads, C // self.num_heads) #[B, N, num_heads, C // num_heads]
-        v = v.reshape(B, N, self.num_heads, C // self.num_heads) #[B, N, num_heads, C // num_heads]
+        # Rearange the tensors to have the shape [B, N, num_heads, C // num_heads]
+        q = q.reshape(B, N, self.num_heads, C // self.num_heads)
+        k = k.reshape(B, N, self.num_heads, C // self.num_heads) 
+        v = v.reshape(B, N, self.num_heads, C // self.num_heads) 
         
-        # B num_heads N C//num_heads
+        # Permute the tensors
+        q = q.permute(0, 2, 1, 3) 
+        k = k.permute(0, 2, 1, 3) 
+        v = v.permute(0, 2, 1, 3) 
         
-        # Permute the tensors such that they have shape q:(B, num_heads, N, C // num_heads), k:(B,num_heads, C // num_heads, N), v:(B, num_heads, N, C // num_heads)
-        # such that the matrix multiplication can be performed
-        q = q.permute(0, 2, 1, 3) #[B, num_heads, N, C // num_heads]
-        k = k.permute(0, 2, 1, 3) #[B, num_heads, N, C // num_heads]
-        v = v.permute(0, 2, 1, 3) #[B, num_heads, N, C // num_heads]
-        
-        #reshape again
-        #q = q.reshape(B*self.num_heads, N, C // self.num_heads) #[B*num_heads, N, C // num_heads]
-        #k = k.reshape(B*self.num_heads, N, C // self.num_heads) #[B*num_heads, N, C // num_heads]
-        #v = v.reshape(B*self.num_heads, N, C // self.num_heads) #[B*num_heads, N, C // num_heads]
-        #TODO delete this
         # compute similarity
-        
-        #print("q.shape = ", q.shape)
-        #print("k.shape = ", k.shape)
-        #print(q)
-        #print(k)
-        #print("C = ", C)
-        #k_transpose = k.transpose(-2,-1) #[B*num_heads, C // num_heads, N]
-        
-        # TODO: use einsum instead of matmul
-        #similarity = torch.matmul(q, k.transpose(-2,-1)) / ((C//self.num_heads) ** 0.5); #[B*num_heads, N, N]
-        #similarity = torch.einsum("bhik,bhjk->bhij", q, k) / ((C//self.num_heads) ** 0.5); #[B*num_heads, N, N]
-        similarity = torch.einsum("bhik,bhjk->bhij", q, k) / ((C//self.num_heads) ** 0.5); #[B*num_heads, N, N]
-        #similarity = torch.matmul(q, k) / ((C//self.num_heads) ** 0.5); #[B*num_heads, N, N]
-        #similarity = q.matmul(k.transpose(-2,-1)) / ((C//self.num_heads) ** 0.5); 
-        #print("similarity.shape = ", similarity.shape)
-        #print(similarity) HERE ALSO NANs
+        similarity = torch.einsum("bhik,bhjk->bhij", q, k) / ((C//self.num_heads) ** 0.5) 
         
         # compute softmax of similarity
         softmax_similarity = torch.nn.functional.softmax(similarity, dim=-1)
         
         # compute the convex combination of the values based on softmax of similarity
-        # TODO: use einsum instead of matmul
-        #out = torch.matmul(softmax_similarity, v) #is these here in the correct dimension #[B*num_heads, N, C // num_heads]
-        out = torch.einsum("bhij,bhjk->bhik", softmax_similarity, v) #[B*num_heads, N, C // num_heads]
-        #out = softmax_similarity.matmul(v)
+        out = torch.einsum("bhij,bhjk->bhik", softmax_similarity, v) 
+
+        
         # Rearange the tensors to have the shape (B, N, C)
-        #print("(before reshaping) out.shape = ", out.shape)
-        #out = out.contiguous() #TODO: do we need this?
-        #out = out.reshape(B, self.num_heads, N, C // self.num_heads)
         out = out.permute(0, 2, 1, 3).contiguous()
         out = out.view(B, -1, C)
-        #print("(after reshaping / before last linear layer) out.shape = ", out.shape)
+        
         # apply final linear layer to the softmax_similiartiy
         out = self.out(out)
-        #x = self.out(x)
-        #print("out.shape = ", out.shape) #HERE WE HAVE NANs
-        #print(out)
-        #print("----------OUT--------------")
-        #print(out)
-        #print("----------OUT--------------")
         
         return out
 

@@ -36,7 +36,7 @@ class SILogLoss(torch.nn.Module):
         # the invalid pixels (target is 0).
         # loss = (input - target).abs().sum()
         
-        # invalid pixel mask:
+        # valid pixel mask:
         valid_pixels_mask = (target > 0) 
         
         #difference between log(input) and log(target) including epsilon to avoid log(0):

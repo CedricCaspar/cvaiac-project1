@@ -51,7 +51,7 @@ python -m source.scripts.train \
   --batch_size 16 \
   --num_epochs 16 \
   --pretrained True \
-  --num_transformer_layers 2 \
+  --num_transformer_layers 4 \
   --workers ${SLURM_CPUS_PER_TASK} \
   --workers_validation ${SLURM_CPUS_PER_TASK} \
   --batch_size_validation 16 \
