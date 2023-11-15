@@ -34,14 +34,14 @@ echo "Start training"
 python -m source.scripts.train \
   --log_dir ${SAVEDIR} \
   --dataset_root ${TMPDIR}/miniscapes \
-  --name task_4 \
-  --model_name adaptive_depth \
+  --name task_5 \
+  --model_name deeplabv3p_multitask \
   --optimizer adam \
-  --tasks depth \
+  --tasks semseg depth \
   --optimizer_lr 0.0001 \
   --batch_size 16 \
   --pretrained True \
-  --num_epochs 16 \
+  --num_epochs 1 \
   --workers 4 \
   --loss_weight_semseg 0.5 \
   --loss_weight_depth 0.5 \
@@ -51,6 +51,5 @@ python -m source.scripts.train \
   --optimizer_float_16 no
   # ... you can pass further arguments as specified in utils/config.py
   # DO NOT FORGET ADDING BACKSLASHES for additional flags (except the last one)
-
 # END YOUR CHANGES HERE
 
