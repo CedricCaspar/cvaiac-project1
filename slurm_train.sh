@@ -56,7 +56,7 @@ python -m source.scripts.train \
   --workers_validation ${SLURM_CPUS_PER_TASK} \
   --batch_size_validation 16 \
   --optimizer_float_16 no \
-  --aug_geom_reflect True
+  --aug_geom_reflect True \
 
 #  --loss_weight_semseg 0.5 \
  # --loss_weight_depth 0.5 \

@@ -38,10 +38,7 @@ class ModelDeepLabV3Plus(torch.nn.Module):
         features_tasks = self.aspp(features_lowest)
 
         predictions_4x, _ = self.decoder(features_tasks, features[4])
-        #print("predictions_4x.shape = ", predictions_4x.shape)
-        #print("input_resolution =" , input_resolution)
         predictions_1x = F.interpolate(predictions_4x, size=input_resolution, mode='bilinear', align_corners=False)
-        #print("predictions_1x.shape = ", predictions_1x.shape)
         
         out = {}
         offset = 0
@@ -50,7 +47,6 @@ class ModelDeepLabV3Plus(torch.nn.Module):
             current_precition = predictions_1x[:, offset:offset+num_ch, :, :]
             # be sure that depth is > 0, you can use other operators than exp
             out[task] = current_precition.exp().clamp(0.1, 300.0) if task == "depth" else current_precition
-            print("Shape of current prediction: ", current_precition.shape)
             offset += num_ch
 
         return out

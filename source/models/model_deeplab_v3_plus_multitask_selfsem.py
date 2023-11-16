@@ -23,12 +23,9 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
         extract_latents_dict = {}
         transformer_blocks_dict = {}
         linear_dict = {}
-
-        # TODO: Implement aspps and decoders for each task as a ModuleDict.
-        
-        
+           
         for task, num_ch in self.outputs_desc.items():
-            decoder = DecoderDeeplabV3p(ch_out_encoder_bottleneck, ch_out_encoder_4x, 256) #TODO should first num_ch here maybe be 256?
+            decoder = DecoderDeeplabV3p(ch_out_encoder_bottleneck, ch_out_encoder_4x, 256)
             conv3x3 = nn.Conv2d(256, 256, kernel_size=3, stride=1, padding=1)
             extract_latents_depth = LatentsExtractor(cfg.num_bins)
             extract_latents_semseg = LatentsExtractor(cfg.num_bins)
@@ -91,7 +88,6 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
                 values = values.unsqueeze(-1)
                 softmax_out = F.softmax(values, dim=2)
                 softmax_out = softmax_out.permute(0, 2, 1, 3)
-                #print("shape of softmax_out: ", softmax_out.shape)
                 test = softmax_out.repeat(1, 1, 1, 256)
                 out[task] = F.interpolate(test, size=input_resolution, mode='bilinear', align_corners=False)
         return out

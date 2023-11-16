@@ -20,6 +20,7 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
         aspps = {}
         decoders = {}
         
+        # add all skip feature channels to a list
         ch_out_encoder_list = []
         ch_out_encoder_list.append(3)
         ch_out_encoder_list.append(64)
@@ -40,11 +41,6 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
         input_resolution = (x.shape[2], x.shape[3])
 
         features = self.encoder(x)
-        #print("features[1].shape: ", features[1].shape)
-        #print("features[2].shape: ", features[2].shape)
-        #print("features[4].shape: ", features[4].shape)
-        #print("features[8].shape: ", features[8].shape)
-        #print("features[16].shape: ", features[16].shape)
 
         lowest_scale = max(features.keys())
 
@@ -66,9 +62,5 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
             if(task == "depth"):
                 predictions_1x = predictions_1x.exp().clamp(0.1, 300.0)
             out[task] = predictions_1x
-        
-
-        # TODO: implement the forward pass for each task as in the previous exercise.
-        # However, now task's aspp and decoder need to be forwarded separately.
         
         return out

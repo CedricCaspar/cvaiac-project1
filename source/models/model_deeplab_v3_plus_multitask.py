@@ -20,12 +20,9 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
         aspps = {}
         decoders = {}
 
-        # TODO: Implement aspps and decoders for each task as a ModuleDict.
-        
-        
         for task, num_ch in self.outputs_desc.items():
-            aspp = ASPP(ch_out_encoder_bottleneck, 256) #TODO should num_ch here maybe be 256 instead of num_ch?
-            decoder = DecoderDeeplabV3p(256, ch_out_encoder_4x, num_ch) #TODO should first num_ch here maybe be 256?
+            aspp = ASPP(ch_out_encoder_bottleneck, 256) 
+            decoder = DecoderDeeplabV3p(256, ch_out_encoder_4x, num_ch) 
             aspps[task] = aspp
             decoders[task] = decoder
             
@@ -51,9 +48,5 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
             if(task == "depth"):
                 predictions_1x = predictions_1x.exp().clamp(0.1, 300.0)
             out[task] = predictions_1x
-        
-
-        # TODO: implement the forward pass for each task as in the previous exercise.
-        # However, now task's aspp and decoder need to be forwarded separately.
-        
+                
         return out

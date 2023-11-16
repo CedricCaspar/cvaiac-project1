@@ -171,7 +171,6 @@ class DecoderDeeplabV3p(torch.nn.Module):
             skip_features = self.skip_1x1_relu_list[i](skip_features)
             skip_features_list.append(skip_features)
         
-
         features_4x = F.interpolate(
             features_bottleneck, scale_factor=4, mode='bilinear', align_corners=False
         )
@@ -191,7 +190,6 @@ class DecoderDeeplabV3p(torch.nn.Module):
         features_concatenated_3x3 = self.concat_bn2(features_concatenated_3x3)
         features_concatenated_3x3 = self.concat_relu2(features_concatenated_3x3)
 
-        
         final_features = self.final_1x1_conv(features_concatenated_3x3);
 
         return final_features, features_4x
@@ -209,10 +207,9 @@ class ASPPpart(torch.nn.Sequential):
 class ASPP(torch.nn.Module):
     def __init__(self, in_channels, out_channels, rates=(3, 6, 9)):
         super().__init__()
-        # TODO: Implement ASPP properly instead of the following
-        #self.conv_out = ASPPpart(in_channels, out_channels, kernel_size=1, stride=1, padding=0, dilation=1)
+        
         # convolutional layers
-        internal_channels = 256 #previously it was all set to out_channels
+        internal_channels = 256 
         self.aspp1 = ASPPpart(in_channels, internal_channels, kernel_size=1, stride=1, padding=0, dilation=1)
         self.aspp2 = ASPPpart(in_channels, internal_channels, kernel_size=3, stride=1, padding=rates[0], dilation=rates[0])
         self.aspp3 = ASPPpart(in_channels, internal_channels, kernel_size=3, stride=1, padding=rates[1], dilation=rates[1])
@@ -221,20 +218,15 @@ class ASPP(torch.nn.Module):
         # pooling layer
         self.pool_1 = nn.AdaptiveAvgPool2d(1)
         self.pool_2 = ASPPpart(in_channels, internal_channels, kernel_size=1, stride=1, padding=0, dilation=1)
-    
-        #self.pool = nn.AdaptiveAvgPool2d(1)
         
         # final 1x1 convolution
         self.final_conv = nn.Conv2d(5*internal_channels, out_channels, 1, bias=False)
         self.final_bn = nn.BatchNorm2d(out_channels)
         self.final_relu = nn.ReLU()
-        
 
         
-        
     def forward(self, x):
-        # TODO: Implement ASPP properly instead of the following
-        #out = self.conv_out(x)
+
         aspp1 = self.aspp1(x)
         aspp2 = self.aspp2(x)
         aspp3 = self.aspp3(x)
@@ -244,13 +236,7 @@ class ASPP(torch.nn.Module):
         
         h, w = x.size(2), x.size(3)
         pool = nn.functional.interpolate(pool, size=(h, w), mode='bilinear', align_corners=False)
-        
-        #print("aspp1.shape = ", aspp1.shape)
-        #print("aspp2.shape = ", aspp2.shape)
-        #print("aspp3.shape = ", aspp3.shape)
-        #print("aspp4.shape = ", aspp4.shape)
-        #print("pool.shape = ", pool.shape)
-        
+
         x = torch.cat([aspp1, aspp2, aspp3, aspp4, pool], dim=1)
         
         out = self.final_conv(x)

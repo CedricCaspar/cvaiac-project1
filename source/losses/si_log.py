@@ -31,11 +31,6 @@ class SILogLoss(torch.nn.Module):
         if target.ndim == 4:
             target = target.squeeze(1)
         
-
-        # TODO: Implement a proper silog loss and taking into consideration
-        # the invalid pixels (target is 0).
-        # loss = (input - target).abs().sum()
-        
         # valid pixel mask:
         valid_pixels_mask = (target > 0) 
         
@@ -43,17 +38,9 @@ class SILogLoss(torch.nn.Module):
         diff = torch.log(target + self.eps) - torch.log(input + self.eps)
         
         # compute variance of the difference only using valid pixels:
-        #variance =  (diff[valid_pixels_mask]**2).mean()
         mask_mean, mask_var = masked_mean_var(diff, valid_pixels_mask, dim=[-3, -2, -1])
-
-        
-        # TODO: Why is the variance computed as above and not as below?
-        #variance = torch.var(diff[valid_pixels_mask])
-        #expected_diff_sq  = ((diff[valid_pixels_mask].mean())**2)
         
         loss = torch.sqrt(mask_var + self.gamma * (mask_mean**2))
-
-        # sum/mean or something else
         
         mean_loss = loss.mean()
         return mean_loss
