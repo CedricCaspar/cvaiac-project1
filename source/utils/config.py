@@ -93,7 +93,7 @@ def command_line_parser():
 
     parser.add_argument(
         '--model_name', type=str, default='deeplabv3p',
-        choices=['deeplabv3p', 'deeplabv3p_multitask', 'adaptive_depth'],
+        choices=['deeplabv3p', 'deeplabv3p_multitask', 'adaptive_depth', 'deeplabv3p_multitask_skip', 'deeplabv3p_multitask_selfsem', 'deeplabv3p_multitask_selfatt'],
         help='CNN architecture')
     parser.add_argument(
         '--model_encoder_name', type=str, default='resnet18', choices=['resnet18', 'resnet34'],

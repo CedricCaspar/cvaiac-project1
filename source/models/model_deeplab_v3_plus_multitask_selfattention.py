@@ -3,7 +3,7 @@ import torch.nn.functional as F
 import torch.nn as nn
 
 from source.models.model_parts import Encoder, get_encoder_channel_counts, ASPP, DecoderDeeplabV3p, TransformerBlock, LatentsExtractor
-class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
+class ModelDeepLabV3PlusMultiTask_Selfattention(torch.nn.Module):
     def __init__(self, cfg, outputs_desc):
         super().__init__()
         self.outputs_desc = outputs_desc

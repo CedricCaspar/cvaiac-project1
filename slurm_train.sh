@@ -44,7 +44,7 @@ python -m source.scripts.train \
   --log_dir ${SAVEDIR} \
   --dataset_root ${TMPDIR}/miniscapes \
   --name task_5 \
-  --model_name deeplabv3p_multitask \
+  --model_name deeplabv3p_multitask_skip \
   --optimizer adam \
   --tasks semseg depth \
   --optimizer_lr 0.0001 \

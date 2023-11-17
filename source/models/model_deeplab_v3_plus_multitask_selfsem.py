@@ -2,9 +2,10 @@ import torch
 import torch.nn.functional as F
 import torch.nn as nn
 
-from source.models.model_parts import Encoder, get_encoder_channel_counts, ASPP, DecoderDeeplabV3p, TransformerBlock, LatentsExtractor, LatentsExtractorSemSeg
+from source.models.model_parts import Encoder, get_encoder_channel_counts, ASPP, DecoderDeeplabV3p, TransformerBlock, LatentsExtractor
+from source.models.model_parts_selfsem import LatentsExtractorSemSeg
 
-class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
+class ModelDeepLabV3PlusMultiTask_Selfsem(torch.nn.Module):
     def __init__(self, cfg, outputs_desc):
         super().__init__()
         self.outputs_desc = outputs_desc
@@ -31,7 +32,7 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
             decoder = DecoderDeeplabV3p(ch_out_encoder_bottleneck, ch_out_encoder_4x, 256) #TODO should first num_ch here maybe be 256?
             conv3x3 = nn.Conv2d(256, 256, kernel_size=3, stride=1, padding=1)
             extract_latents_depth = LatentsExtractor(cfg.num_bins)
-            extract_latents_semseg = LatentsExtractor(cfg.num_bins)
+            extract_latents_semseg = LatentsExtractorSemSeg(cfg.num_bins)
             transformer_blocks = nn.ModuleList()
             for i in range (cfg.num_transformer_layers):
                 transformer_blocks.append(TransformerBlock(cfg.num_bins, cfg.num_heads, cfg.expansion))

@@ -2,9 +2,10 @@ import torch
 import torch.nn.functional as F
 import torch.nn as nn
 
-from source.models.model_parts import Encoder, get_encoder_channel_counts, ASPP, DecoderDeeplabV3p
+from source.models.model_parts import Encoder, get_encoder_channel_counts, ASPP
+from source.models.model_parts_skip import DecoderDeeplabV3p_skip
 
-class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
+class ModelDeepLabV3PlusMultiTaskSKIP(torch.nn.Module):
     def __init__(self, cfg, outputs_desc):
         super().__init__()
         self.outputs_desc = outputs_desc
@@ -28,7 +29,7 @@ class ModelDeepLabV3PlusMultiTask(torch.nn.Module):
         
         for task, num_ch in self.outputs_desc.items():
             aspp = ASPP(ch_out_encoder_bottleneck, 256)
-            decoder = DecoderDeeplabV3p(256, ch_out_encoder_4x, ch_out_encoder_list, num_ch)
+            decoder = DecoderDeeplabV3p_skip(256, ch_out_encoder_4x, ch_out_encoder_list, num_ch)
             aspps[task] = aspp
             decoders[task] = decoder
             

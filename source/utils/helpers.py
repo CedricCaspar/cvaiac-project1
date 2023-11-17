@@ -18,7 +18,14 @@ def resolve_dataset_class(name):
     }[name]
 
 def resolve_model_class(name):
+
+    # 'ModelDeepLabV3PlusMultiTask_Selfsem',
+    # 'ModelDeepLabV3PlusMultiTask_Selfattention',
+    # 'ModelDeepLabV3PlusMultiTaskSKIP',
     return {
+        'deeplabv3p_multitask_selfsem': ModelDeepLabV3PlusMultiTask_Selfsem,
+        'deeplabv3p_multitask_selfatt': ModelDeepLabV3PlusMultiTask_Selfattention,
+        'deeplabv3p_multitask_skip': ModelDeepLabV3PlusMultiTaskSKIP,
         'deeplabv3p': ModelDeepLabV3Plus,
         'adaptive_depth': ModelAdaptiveDepth,
         'deeplabv3p_multitask': ModelDeepLabV3PlusMultiTask,
